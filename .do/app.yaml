@@ -1,0 +1,16 @@
+# DigitalOcean App Platform Spec (Free Static Site)
+# Create app: doctl apps create --spec .do/app.yaml
+# Attach custom domain 2ndcheck.app in DO Control Panel or uncomment `domains` below once DNS is ready.
+name: 2ndcheck-app
+region: sgp
+static_sites:
+  - name: web
+    github:
+      repo: code-for-retirement/2nd-checker
+      branch: release/prod
+      deploy_on_push: true
+    output_dir: /
+    index_document: index.html
+# domains:
+#   - domain: 2ndcheck.app
+#     type: PRIMARY

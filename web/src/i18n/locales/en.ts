@@ -1,0 +1,565 @@
+import type { TranslationSchema } from '../types';
+
+export const en: TranslationSchema = {
+  langCode: 'en',
+  langName: 'English',
+  langShort: 'EN',
+
+  app: {
+    brandSubtitle: 'Pre-owned device inspection assistant',
+    newSession: 'New Data',
+    compileReport: '3. Compile Report',
+    recheck: 'Re-check',
+    lockedBanner: 'This report has been compiled and locked into read-only mode.',
+    lockedSwitchToReport: 'View Report',
+    snapshotGeneratedAt: 'Compiled at: {time}',
+    languageLabel: 'Language',
+    selectDevicePromptTitle: 'Please select a device type to start checking',
+    selectDevicePromptBody:
+      'Choose a device type (Desktop, Laptop, or Phone) and operating system in the bar above to display the matching inspection tools.',
+    tabs: {
+      detect: '1. Quick Scan & Import',
+      checklist: '2. Tools & Checklist',
+      report: 'Result Report',
+    },
+  },
+
+  menu: {
+    level1Label: 'Device',
+    level2Label: 'System',
+    notApplicableTooltip: 'Not applicable to "{category}"',
+    readyBadge: 'Ready',
+    helperBadge: 'Helper download',
+    categories: {
+      desktop: { label: 'Desktop', subtitle: 'iMac, Mac mini, Desktop PC' },
+      laptop: { label: 'Laptop', subtitle: 'MacBook, Windows, Linux' },
+      phone: { label: 'Phone', subtitle: 'iPhone, Android Phone' },
+    },
+    platforms: {
+      mac: {
+        label: 'Mac',
+        fullLabel: 'macOS (Apple Silicon / Intel)',
+        commandHint:
+          'Download our lightweight helper tool or run the command below to check company locks (MDM), /etc/hosts, battery health, and storage (supports optional sudo for deeper reads).',
+      },
+      win: {
+        label: 'Win',
+        fullLabel: 'Windows (10 / 11)',
+        commandHint:
+          'Download our Windows helper script or paste the command output below to inspect hardware, hosts file, battery, and storage (run as Administrator for full checks).',
+      },
+      unix: {
+        label: 'Unix',
+        fullLabel: 'Linux / Unix',
+        commandHint:
+          'Download our Linux helper script or paste the command output below to inspect hardware, /etc/hosts, battery, and storage (supports optional sudo for deeper reads).',
+      },
+      ios: {
+        label: 'iOS',
+        fullLabel: 'iPhone / iPad',
+        commandHint:
+          'Phone browsers cannot read deep battery or lock data directly. Connect your iPhone/iPad to a computer via USB and use our helper tool below.',
+      },
+      android: {
+        label: 'Android',
+        fullLabel: 'Android',
+        commandHint:
+          'Phone browsers cannot read deep hardware details directly. Connect your Android phone to a computer via USB and use our helper tool below.',
+      },
+    },
+  },
+
+  verdictTags: {
+    pass: 'Pass',
+    fail: 'Fail',
+    na: 'Insufficient information to verify',
+  },
+
+  detect: {
+    browserCardTitle: 'Automatic Browser Detection',
+    detectedMac: 'Opened on a Mac',
+    detectedOther: 'Opened on {platform}',
+    gpuLabel: 'Graphics (GPU)',
+    screenLabel: 'Screen Resolution',
+    cpuLabel: 'CPU Threads',
+    safariCapNote: '(Safari caps display at 8)',
+    browserLabel: 'Current Browser',
+    browserSafari: 'Safari (hides some hardware details)',
+    browserOther: 'Chrome / Edge / Other',
+    deepTitle: 'Import Results from Helper Tool: {category} / {platform}',
+    helperToolBadge: 'Helper tool needed',
+    loadDemoButton: 'Load Sample Data',
+    copyCommand: 'Copy Command',
+    copied: 'Copied',
+    pastePlaceholder: 'Paste the output from the helper tool here...',
+    analyzeButton: 'Analyze Results',
+    clearButton: 'Clear Imported Data',
+    unknownError: 'Could not read the pasted data.',
+    autoResultsTitle: 'Automatic Check Results ({device})',
+    defaultDeviceName: 'Your Device',
+    downloadHelperNotice:
+      'Not comfortable with commands? Download the ready-made helper tool below and follow the 3 simple steps.',
+  },
+
+  checklist: {
+    webToolsHeading: 'Checks You Can Run Right in Your Browser ({count})',
+    webToolsSubtitle: 'Click any item below to test directly on this page — no installation needed.',
+    groupDividerLabel: 'Script-Required Deep Checks',
+    unavailableHeading: 'Checks That Cannot Run in a Web Browser ({count})',
+    unavailableSubtitle:
+      'These items are dimmed because web browsers are blocked from reading deep hardware and lock data for your safety. Download our small helper tool to check them.',
+    unavailableBadge: 'Unavailable in browser',
+    unavailableButtonLabel: 'Cannot run in web browser',
+    importantBadge: 'Important',
+    webToolBadge: 'Web Tool',
+    toolRecordedLabel: 'Tool recorded',
+    readOnlyToolNotice: 'Read-only mode active after compiling the report. Click "Re-check" to unlock interactive tools.',
+    notePlaceholder: 'Add a short note if needed (auto-saved)...',
+    resultLabel: 'Verdict',
+    markPass: 'Pass',
+    markFail: 'Fail',
+    markNa: 'Insufficient information to verify',
+    goToDeepCheckButton: 'Paste Helper Tool Results',
+    autoFilledFromHelper: 'Updated from helper tool',
+    desktopOptional: {
+      note: 'Usually not built into desktop PCs',
+      enableLabel: 'External device attached (enable check)',
+      excludedBadge: 'Excluded (Desktop)',
+      excludedSentence:
+        'Excluded: Not built into desktop PCs (check box above if external device attached).',
+      excludedReportNote:
+        'Excluded from overall verdict because this optional desktop check was not enabled.',
+    },
+    hostsSubcheck: {
+      title: 'Hosts file check ({path}) — MDM/activation blocking',
+      cleanSentence:
+        'Pass: Hosts file is clean with no blocked MDM/activation domains or suspicious redirects.',
+      suspiciousSentence:
+        'Fail: Suspicious blocking or redirect entries found in hosts file ({domains}).',
+      unreadableSentence:
+        'Insufficient information to verify: Hosts file could not be read (requires sudo or Administrator privilege).',
+      pendingSentence:
+        'Insufficient information to verify: Hosts file inspection data has not been imported yet.',
+      domainsLabel: 'Detected domains',
+    },
+    steps: {
+      'mdm-security': {
+        title: 'Company Lock (MDM) & Previous Owner Account',
+        summary: 'Checks whether the device is remotely managed by a company or still tied to a previous owner.',
+        instructions: [
+          'Download and run the helper tool for your system to automatically scan for remote company locks.',
+          'Make sure the previous account is signed out completely and allows a full factory reset.',
+        ],
+        passSentence: 'Pass: No company lock or bypass signs were found.',
+        failSentence: 'Fail: A company lock, bypass attempt, or previous owner lock was detected.',
+        naSentence: 'Insufficient information to verify: Security lock check has not been completed yet.',
+        naWebBlockedSentence: 'Insufficient information to verify: Web browsers cannot read system locks; please download the helper tool.',
+      },
+      'specs-refurb': {
+        title: 'Real Hardware Specs & Authenticity',
+        summary: 'Verifies serial number, processor, memory, and body condition against the device description.',
+        instructions: [
+          'Run the helper tool to read the real hardware specs and compare them with the stated specs.',
+          'Check screws, frame edges, and hinges for signs of heavy repair or drops.',
+        ],
+        passSentence: 'Pass: Real hardware matches the stated specifications and the body looks solid.',
+        failSentence: 'Fail: Specs do not match or there are signs of replaced parts/refurbishment.',
+        naSentence: 'Insufficient information to verify: Hardware verification has not been completed yet.',
+        naWebBlockedSentence: 'Insufficient information to verify: Web browsers cannot read real serial numbers or parts; please download the helper tool.',
+      },
+      'battery-power': {
+        title: 'Battery Health, Cycle Count & Charging',
+        summary: 'Checks battery wear, charge cycles, and whether the device charges reliably.',
+        instructions: [
+          'Run the helper tool to inspect battery health and charge cycle count.',
+          'Plug in the charger to confirm it charges steadily, then use it unplugged for 10 minutes.',
+        ],
+        passSentence: 'Pass: Battery health is good and charging works steadily.',
+        failSentence: 'Fail: Battery is heavily worn, needs service, or charges unreliably.',
+        naSentence: 'Insufficient information to verify: Battery health has not been checked yet.',
+        naWebBlockedSentence: 'Insufficient information to verify: Web browsers cannot read battery cycles or wear; please download the helper tool.',
+      },
+      'ssd-smart': {
+        title: 'Storage Drive Health',
+        summary: 'Checks whether the internal storage drive is healthy or at risk of failing.',
+        instructions: [
+          'Run the helper tool to check storage health status.',
+          'Try copying a large file to confirm smooth speed with no freezing.',
+        ],
+        passSentence: 'Pass: Storage drive reports healthy status with no warnings.',
+        failSentence: 'Fail: Storage drive shows health warnings or heavy wear.',
+        naSentence: 'Insufficient information to verify: Storage health has not been checked yet.',
+        naWebBlockedSentence: 'Insufficient information to verify: Web browsers cannot read storage drive health; please download the helper tool.',
+      },
+      screen: {
+        title: 'Screen (Dead Pixels, Tint & Backlight)',
+        summary: 'Tests full-screen colors to spot dead pixels, yellowing, dust, or light bleed.',
+        instructions: [
+          'Click the button below to start the full-screen color test.',
+          'Look closely at Red, Green, Blue, White, and Black screens for dots, stains, or uneven lighting.',
+        ],
+        passSentence: 'Pass: Screen looks clean and even with no dead pixels or lines.',
+        failSentence: 'Fail: Screen has dead pixels, noticeable tint, light bleed, or flicker.',
+        naSentence: 'Insufficient information to verify: Screen test has not been run yet.',
+        naWebBlockedSentence: 'Insufficient information to verify: Screen test could not be launched.',
+      },
+      keyboard: {
+        title: 'Keyboard & Double-Typing Check',
+        summary: 'Press each key to catch dead keys or keys that type twice from a single press.',
+        instructions: [
+          'Press every key once; green means working, orange warns of a double-press (<80 ms).',
+          'Also check the keyboard backlight if your device has one.',
+        ],
+        passSentence: 'Pass: All keys respond cleanly with no dead or double-typing keys.',
+        failSentence: 'Fail: One or more keys are unresponsive or double-typing.',
+        naSentence: 'Insufficient information to verify: Keyboard test has not been run yet.',
+        naWebBlockedSentence: 'Insufficient information to verify: Keyboard test is not available on this device.',
+      },
+      trackpad: {
+        title: 'Trackpad Touch Coverage',
+        summary: 'Slide your finger across the grid to catch dead touch zones and test clicking.',
+        instructions: [
+          'Move your finger over the entire grid below to make sure every area responds.',
+          'Test left/right clicking and two-finger scrolling.',
+        ],
+        passSentence: 'Pass: Trackpad responds smoothly across the entire surface.',
+        failSentence: 'Fail: Trackpad has dead touch spots or sticky clicking.',
+        naSentence: 'Insufficient information to verify: Trackpad test has not been run yet.',
+        naWebBlockedSentence: 'Insufficient information to verify: This device does not have a built-in trackpad.',
+      },
+      audio: {
+        title: 'Speakers (Left, Right & Clarity)',
+        summary: 'Plays sound on each side to catch crackling, distortion, or a silent speaker.',
+        instructions: [
+          'Set volume around 80% and test Left, Right, and Both speakers.',
+          'Listen for crackling, buzzing, or uneven volume between left and right.',
+        ],
+        passSentence: 'Pass: Both speakers sound clear, balanced, and free of distortion.',
+        failSentence: 'Fail: Speakers crackle, sound muffled, or one side is silent.',
+        naSentence: 'Insufficient information to verify: Speaker test has not been run yet.',
+        naWebBlockedSentence: 'Insufficient information to verify: Audio playback is blocked in this browser.',
+      },
+      mic: {
+        title: 'Microphone Recording',
+        summary: 'Speaks into the mic and plays back a 5-second clip to check voice clarity.',
+        instructions: [
+          'Turn on the microphone, speak to see the volume bar move, then record 5 seconds and listen back.',
+        ],
+        passSentence: 'Pass: Microphone records clear voice with no heavy static.',
+        failSentence: 'Fail: Microphone does not pick up sound or has heavy noise.',
+        naSentence: 'Insufficient information to verify: Microphone test has not been run yet.',
+        naWebBlockedSentence: 'Insufficient information to verify: Browser microphone permission was not granted.',
+      },
+      camera: {
+        title: 'Camera (Webcam)',
+        summary: 'Previews the camera to check sharpness and confirm the camera indicator light works.',
+        instructions: [
+          'Turn on the camera and point it toward a well-lit area to check for blur or dark spots.',
+          'Confirm the green/indicator light next to the lens turns on if your device has one.',
+        ],
+        passSentence: 'Pass: Camera preview is sharp and works normally.',
+        failSentence: 'Fail: Camera fails to open or image is blurry/defective.',
+        naSentence: 'Insufficient information to verify: Camera test has not been run yet.',
+        naWebBlockedSentence: 'Insufficient information to verify: Browser camera permission was not granted.',
+      },
+      stress: {
+        title: 'Heat & Heavy-Load Stability',
+        summary: 'Runs a heavy graphics test for a few minutes to check for slowdowns, overheating, or shutdowns.',
+        instructions: [
+          'Run the test for at least 2 minutes and watch the speed (FPS) drop percentage.',
+          'Check if the device gets uncomfortably hot or makes rattling fan noises.',
+        ],
+        passSentence: 'Pass: Device stays stable under heavy load with no overheating or shutdown.',
+        failSentence: 'Fail: Device throttles heavily, overheats, or shuts down under load.',
+        naSentence: 'Insufficient information to verify: Heavy-load test has not been run yet.',
+        naWebBlockedSentence: 'Insufficient information to verify: This browser does not support WebGL graphics testing.',
+      },
+      'ports-diagnostics': {
+        title: 'Physical Ports & Buttons',
+        summary: 'Physically test charging ports, USB/audio jacks, and hardware buttons.',
+        instructions: [
+          'Plug a cable into every charging, USB, HDMI, or audio port to ensure a firm connection.',
+          'Press the power button and all side/volume buttons to confirm they click cleanly.',
+        ],
+        passSentence: 'Pass: All physical ports and buttons work reliably.',
+        failSentence: 'Fail: At least one port is loose/unresponsive or a button is stuck.',
+        naSentence: 'Insufficient information to verify: Physical ports and buttons have not been checked yet.',
+        naWebBlockedSentence: 'Insufficient information to verify: Must be checked physically on the device.',
+      },
+    },
+    osStepOverrides: {
+      ios: {
+        'mdm-security': {
+          title: 'iCloud Lock, Carrier Lock & MDM',
+          summary: 'Checks whether the iPhone/iPad has hidden iCloud lock, carrier lock, or company management.',
+        },
+        'ports-diagnostics': {
+          title: 'Charging Port, Buttons & Face ID / Touch ID',
+          summary: 'Test the charging port, volume/power buttons, and Face ID or Touch ID.',
+        },
+      },
+      android: {
+        'mdm-security': {
+          title: 'Google Lock (FRP) & System Tampering',
+          summary: 'Checks whether a previous Google account lock or unlocked/rooted system is present.',
+        },
+        'ports-diagnostics': {
+          title: 'USB-C Port, Buttons & Fingerprint Sensor',
+          summary: 'Test fast charging, power/volume buttons, and the fingerprint reader.',
+        },
+      },
+    },
+    downloadHelpers: {
+      mac: {
+        fileName: '2nd-checker-macos.sh',
+        downloadUrl: '/downloads/2nd-checker-macos.sh',
+        buttonLabel: 'Download Mac Helper (.sh)',
+        plainReason:
+          'For your security, web browsers cannot read company locks (MDM), /etc/hosts, battery cycles, or drive health. Download this read-only helper file to inspect them safely.',
+        privilegeNote:
+          'Tip: The script optionally asks for sudo (press Enter to skip) to read deeper SSD SMART/NVMe wear, board serials, and /etc/hosts.',
+        installTitle: 'Simple 3-step setup (no installation required):',
+        installSteps: [
+          'Click "Download Mac Helper (.sh)" to save the file into your Downloads folder.',
+          'Open the Terminal app (press Cmd + Space, type "Terminal", and press Enter).',
+          'Type: zsh ~/Downloads/2nd-checker-macos.sh and press Enter. Results copy automatically — paste them into Tab 1.',
+        ],
+      },
+      win: {
+        fileName: '2nd-checker-windows.ps1',
+        downloadUrl: '/downloads/2nd-checker-windows.ps1',
+        buttonLabel: 'Download Windows Helper (.ps1)',
+        plainReason:
+          'Web browsers cannot read serial numbers, the hosts file, battery health, or drive status on Windows. Download this small read-only helper file to check them safely.',
+        privilegeNote:
+          'Note: Run PowerShell as Administrator for full hardware, SMART drive health, and hosts file inspection (the script still falls back gracefully without elevation).',
+        installTitle: 'Simple 3-step setup:',
+        installSteps: [
+          'Click "Download Windows Helper (.ps1)" to save the file into your Downloads folder.',
+          'Right-click the downloaded file and choose "Run with PowerShell" (or run from an Administrator PowerShell window).',
+          'Results copy automatically — return to Tab 1 on this page and paste them in.',
+        ],
+      },
+      unix: {
+        fileName: '2nd-checker-linux.sh',
+        downloadUrl: '/downloads/2nd-checker-linux.sh',
+        buttonLabel: 'Download Linux Helper (.sh)',
+        plainReason:
+          'Web browsers cannot read deep hardware, /etc/hosts, battery, or drive health on Linux. Download this read-only helper script to inspect them safely.',
+        privilegeNote:
+          'Tip: The script optionally asks for sudo (press Enter to skip) to read deeper SSD SMART/NVMe wear, board serials, and /etc/hosts.',
+        installTitle: 'Simple 3-step setup:',
+        installSteps: [
+          'Click "Download Linux Helper (.sh)" to save the file into your Downloads folder.',
+          'Open your Terminal application.',
+          'Run: bash ~/Downloads/2nd-checker-linux.sh then copy and paste the output into Tab 1.',
+        ],
+      },
+      ios: {
+        fileName: '2nd-checker-ios.sh',
+        downloadUrl: '/downloads/2nd-checker-ios.sh',
+        buttonLabel: 'Download iPhone/iPad Helper (.sh)',
+        plainReason:
+          'Mobile browsers on iPhone/iPad cannot read battery cycles, replaced parts, or lock status. Connect the phone to a computer with a USB cable to run this helper.',
+        installTitle: 'Simple 3-step setup:',
+        installSteps: [
+          'Download this helper file on a Mac or Linux computer (with libimobiledevice installed).',
+          'Connect the iPhone/iPad via USB and tap "Trust" on the phone screen.',
+          'Run: bash ~/Downloads/2nd-checker-ios.sh on the computer and paste the result into Tab 1.',
+        ],
+      },
+      android: {
+        fileName: '2nd-checker-android.sh',
+        downloadUrl: '/downloads/2nd-checker-android.sh',
+        buttonLabel: 'Download Android Helper (.sh)',
+        plainReason:
+          'Mobile browsers on Android cannot read deep hardware, battery health, or bootloader status. Connect the phone to a computer via USB to run this helper.',
+        installTitle: 'Simple 3-step setup:',
+        installSteps: [
+          'Download this helper file on a computer with Android Platform Tools (ADB) installed.',
+          'Enable "USB Debugging" in Android Settings and connect the phone via USB cable.',
+          'Run: bash ~/Downloads/2nd-checker-android.sh and paste the result into Tab 1.',
+        ],
+      },
+    },
+  },
+
+  tools: {
+    reset: 'Reset',
+    screen: {
+      intro: 'Step through {total} full-screen colors (click or use Left/Right arrow keys, press ESC to exit).',
+      startButton: 'Start Full-Screen Test',
+      progress: 'Progress: {visited}/{total} colors checked.',
+      modeLabel: 'Color {current}/{total}:',
+      exitButton: 'Exit (ESC)',
+      nextHint: 'Click anywhere or press Space / → for the next color',
+      metricSummary: 'Checked {visited}/{total} screen color modes',
+      stages: [
+        { name: 'Red (Dead Pixels)', tip: 'Look for dark or bright dots standing out on the red screen.' },
+        { name: 'Green (Dead Pixels)', tip: 'Look for stuck or dead pixels on the green screen.' },
+        { name: 'Blue (Dead Pixels)', tip: 'Look for dead pixels or uneven color patches on the blue screen.' },
+        { name: 'White (Tint / Dust)', tip: 'Check for yellow edges, bright spots, or dust inside the screen.' },
+        { name: 'White — Hinge Check', tip: 'On laptops, slowly tilt the lid at 30°–45° to see if the backlight flickers.' },
+        { name: 'Black (Light Bleed)', tip: 'Check all 4 corners and edges for strong uneven light bleeding.' },
+        { name: 'Gradient (Banding)', tip: 'Check for a smooth transition from black to white with no vertical bars.' },
+      ],
+    },
+    keyboard: {
+      pressedLabel: 'Pressed:',
+      doublePressLabel: 'Possible double-press (<80ms):',
+      currentKeyLabel: 'Active key:',
+      metricSummary: 'Pressed {pressed}/{total} keys · Possible double-press: {suspect}',
+      metricReset: 'Pressed 0/{total} keys',
+      startToggle: 'Start Test',
+      stopToggle: 'Stop Test',
+      statusIdle: 'Idle — click "Start Test" to lock browser shortcut keys',
+      statusActive: 'TESTING KEYBOARD — Browser function keys are locked',
+      deepLockBtn: 'Full-Screen Deep Lock',
+      deepLockActive: 'Full-screen deep lock active (hold ESC 2s or click Stop to exit)',
+      deepLockExit: 'Exit Full-Screen',
+    },
+    trackpad: {
+      instruction: 'Slide your finger or pointer across the entire grid below:',
+      metricSummary: 'Covered {pct}% of trackpad grid ({cells}/{total} cells)',
+      metricReset: 'Covered 0% of trackpad grid',
+    },
+    audio: {
+      leftBtn: 'Left Speaker (L)',
+      rightBtn: 'Right Speaker (R)',
+      bothBtn: 'Both Speakers (L+R)',
+      sweepBtn: 'Low-to-High Sweep (10s)',
+      stopBtn: 'Stop ({name})',
+      leftName: 'Left speaker',
+      rightName: 'Right speaker',
+      bothName: 'Both speakers',
+      sweepName: '20Hz–15kHz sweep',
+      metricSummary: 'Played audio test: {channels}',
+    },
+    mic: {
+      startBtn: 'Turn On Microphone',
+      recordBtn: 'Record 5s Sample',
+      recordingBtn: 'Recording (5s)...',
+      stopBtn: 'Turn Off Mic',
+      inputLevelLabel: 'Input sound level:',
+      metricConnected: 'Microphone connected and receiving sound',
+      metricRecorded: 'Recorded 5-second microphone sample successfully',
+      errorPrefix: 'Could not open Microphone:',
+      permissionDenied: 'Permission was denied',
+    },
+    camera: {
+      startBtn: 'Turn On Camera',
+      stopBtn: 'Turn Off Camera',
+      hint: 'Check that the image is sharp and the camera indicator light turns on.',
+      metricActive: 'Camera preview is working normally',
+      errorPrefix: 'Could not open Camera:',
+      permissionDenied: 'Permission was denied',
+    },
+    stress: {
+      duration2m: '2 minutes (120s)',
+      duration3m: '3 minutes (180s)',
+      duration5m: '5 minutes (300s)',
+      startBtn: 'Start Heavy-Load Test',
+      stopBtn: 'Stop ({elapsed}s/{total}s)',
+      fpsLabel: 'Frames/sec (FPS):',
+      fpsDropLabel: 'Speed drop:',
+      metricSummary: 'Heavy-load test {elapsed}s: {fps} FPS ({drop}% drop from start)',
+      noWebGl: 'This browser does not support WebGL graphics testing.',
+      shaderError: 'Could not start the graphics test on this device.',
+    },
+  },
+
+  analyzer: {
+    emptyInput: 'Please paste the output from the helper tool first.',
+    invalidPayload: 'The JSON format is invalid (missing device information).',
+    invalidJson: 'Invalid JSON syntax: {message}',
+    syntaxError: 'Syntax error',
+    unrecognizedOutput: 'Could not recognize hardware details from the pasted text.',
+    hwDetectedTitle: 'Hardware detected ({platform})',
+    hwDetectedVerdict: 'Pass: Basic hardware information was read successfully.',
+    mdmDetectedTitle: 'Company management lock (MDM/DEP) detected',
+    mdmDetectedDetail: 'DEP: {dep}, MDM: {mdm}. An active remote management profile (MDM/DEP) is present on this device.',
+    mdmDetectedVerdict: 'Fail: Device is locked to a company management profile (MDM/DEP).',
+    mdmOkTitle: 'No active company lock (MDM/DEP) found',
+    mdmOkDetail: 'System reports no active remote management profile.',
+    mdmOkVerdict: 'Pass: No company management lock (MDM/DEP) was found.',
+    hostsBlockedTitle: 'Critical warning: Suspected company lock bypass',
+    hostsBlockedDetail:
+      'System hosts file blocks or redirects management/activation servers: {domains}.',
+    hostsBlockedVerdict:
+      'Fail: Suspicious management or activation server blocking detected in hosts file.',
+    hostsOkTitle: 'System connection file is clean',
+    hostsOkDetail:
+      'No blocked management/activation domains or suspicious redirects were found in the hosts file.',
+    hostsOkVerdict: 'Pass: No signs of a hidden company lock bypass.',
+    hostsUnreadableTitle: 'Could not read system hosts file',
+    hostsUnreadableDetail:
+      'The helper lacked permission to read the hosts file (no sudo or Administrator elevation), so MDM/activation blocking could not be verified.',
+    hostsUnreadableVerdict:
+      'Insufficient information to verify: Hosts file could not be read without elevated permission.',
+    sipDisabledTitle: 'System Integrity Protection (SIP) is turned off',
+    sipDisabledDetail: 'The previous owner may have modified system files or applied a bypass tool.',
+    sipDisabledVerdict: 'Fail: System protection (SIP) is disabled and needs careful review.',
+    batCondWarnTitle: 'Unusual battery condition: {condition}',
+    batCondWarnDetail: 'The battery status indicates it may require service or replacement.',
+    batCondWarnVerdict: 'Fail: Battery reports an abnormal condition ({condition}).',
+    batCycleHighTitle: 'High battery cycle count ({cycles} cycles)',
+    batCycleHighDetail: 'Battery exceeds 800 charge cycles, indicating significant cumulative wear.',
+    batCycleHighVerdict: 'Fail: Battery has {cycles} charge cycles and is heavily used.',
+    batCycleOkTitle: 'Healthy battery cycle count ({cycles} cycles)',
+    batCycleOkDetailPct: 'Maximum battery capacity is {pct}%.',
+    batCycleOkDetailGeneric: 'Battery usage is within a healthy range.',
+    batCycleOkVerdict: 'Pass: Battery cycle count is healthy ({cycles} cycles).',
+    batCapLowTitle: 'Low maximum battery capacity ({pct}%)',
+    batCapLowDetail: 'Batteries below 80% hold noticeably less charge.',
+    batCapLowVerdict: 'Fail: Battery maximum capacity has dropped to {pct}%.',
+    batChargerTitle: 'Charging at {watts}W',
+    batChargerDetail: 'Power delivery charging circuit is receiving power.',
+    batChargerVerdict: 'Pass: Device is receiving {watts}W charging power normally.',
+    ssdSmartFailTitle: 'Storage health warning: {status}',
+    ssdSmartFailDetail: 'Storage drive is not verified healthy and risks data loss.',
+    ssdSmartFailVerdict: 'Fail: Storage health check failed ({status}).',
+    ssdSmartOkTitle: 'Storage health is good ({status})',
+    ssdSmartOkDetailCap: 'Storage capacity: {capacity}.',
+    ssdSmartOkDetailGeneric: 'Storage health status is normal.',
+    ssdSmartOkVerdict: 'Pass: Storage drive health is normal ({status}).',
+    ssdWearHighTitle: 'High storage wear ({pct}% used)',
+    ssdWearHighDetail: 'The drive shows heavy write wear and reduced remaining endurance.',
+    ssdWearHighVerdict: 'Fail: Storage wear is high at {pct}%.',
+    verdictFailLabel: 'Fail',
+    verdictFailReasonCritical:
+      'A critical issue was detected in the diagnostic data (remote management lock, activation block, or storage health failure).',
+    verdictFailReasonSteps: 'One or more inspection items recorded a failed result.',
+    verdictInsufficientLabel: 'Insufficient information to verify',
+    verdictInsufficientReason:
+      '{untested} of {total} inspection items do not yet have sufficient verification data.',
+    verdictPassLabel: 'Pass',
+    verdictPassReason: 'All inspection items in the checklist recorded a passing result.',
+  },
+
+  report: {
+    disclaimerTitle: 'Disclaimer',
+    disclaimerBody:
+      'These results are provided for reference and inspection assistance only. They do not replace a professional technical inspection or guarantee the actual condition of the device. Users bear sole responsibility for their transaction decisions.',
+    bannerSubtitle: 'Live Inspection Report · {category} / {platform}',
+    countPass: 'Pass',
+    countFail: 'Fail',
+    countNa: 'Insufficient information to verify',
+    sectionHardware: '1. Recorded Device Details',
+    modelLabel: 'Model / Identifier',
+    serialLabel: 'Serial Number',
+    chipRamOsLabel: 'Processor / Memory / OS',
+    batteryLabel: 'Battery & Charger',
+    storageLabel: 'Storage Drive',
+    screenLabel: 'Screen (Browser Detected)',
+    notImportedYet: 'Not imported from helper tool yet',
+    notAvailable: 'Not available',
+    cyclesUnit: 'cycles',
+    chargerPrefix: 'Charger',
+    sectionAutoFindings: '2. Automatic Checks from Helper Tool',
+    sectionChecklist: '3. One-Line Result for Every Check',
+    notePrefix: 'Note',
+    roadmapTitle: 'Coming next:',
+    roadmapBody:
+      'Tamper-proof pre-check report export so sellers can run checks before meeting you.',
+  },
+};

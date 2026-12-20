@@ -1,0 +1,57 @@
+name: Build and Push Static Site to release/prod
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-static-release-prod
+  cancel-in-progress: true
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run test suite
+        run: npm test
+
+      - name: Build production static site
+        run: npm run build
+
+      - name: Verify built download scripts exist
+        run: |
+          for f in 2nd-checker-macos.sh 2nd-checker-windows.ps1 2nd-checker-linux.sh 2nd-checker-ios.sh 2nd-checker-android.sh; do
+            test -s "dist/downloads/$f" || { echo "Missing built script: $f"; exit 1; }
+          done
+
+      - name: Publish web/dist to release/prod branch
+        working-directory: web/dist
+        run: |
+          git init -b release/prod
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "deploy: static build from ${GITHUB_SHA::7}"
+          git push --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" release/prod:refs/heads/release/prod
