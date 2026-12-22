@@ -1,6 +1,6 @@
 # 2nd-checker — Project Checkpoint
 
-**Updated:** 2026-12-20 11:36 (+07:00)  
+**Updated:** 2026-12-21 22:22 (+07:00)  
 **Workspace Root:** `/home/wxczxc/projects/2nd-checker`
 
 ---
@@ -47,12 +47,32 @@
        - `tests/scripts.test.mjs`: `16/16` pass (sync, branding, syntax, `sudo` gating, `CHECKER_HOSTS_FILE`, macOS/iOS/Android/Windows execution & Challenger regression tests)
        - `tests/ui-and-objectivity.test.mjs`: `7/7` pass across 3 suites (metadata/objectivity/analyzer/sanitization `5/5`, 32-combination `4 langs x 8 device combos` render `1/1`, interactive `App` controls & snapshot lock `1/1`).
      - `diff -q` byte-identical script sync: exit `0` across all 5 scripts (`2nd-checker-macos.sh`, `2nd-checker-linux.sh`, `2nd-checker-windows.ps1`, `2nd-checker-ios.sh`, `2nd-checker-android.sh`) between `scripts/` and `web/public/downloads/`, plus `scripts/macos-check.sh` vs `scripts/2nd-checker-macos.sh` (`exit=0`).
+6. **Production UI Polish, Google Tag, CI & `2ndcheck.app` Deployment:**
+   - Moved PC (`desktop`) optional `trackpad` & `camera` steps to bottom of web-runnable group (above `<hr>` divider), prefixed compile button with `3.` (`3. Tổng hợp kết quả`) and removed `3.` from Report tab title (`Báo cáo kết quả`), moved `<nav>` inside `<main>`, and gated `<main>` behind initial device-selection prompt (`select-device-prompt`).
+   - Added Google Tag (`GTM-NWKSJR3Z`) to `web/index.html`, fixed GitHub Actions `.github/workflows/deploy-static.yml` (installing `zsh`), and deployed production site to DigitalOcean App Platform (`2ndcheck.app` domain purchased & live).
+7. **Tauri v2 Desktop Client (`client/`) & IPC Bridge (`web/`):**
+   - Implemented cross-platform Tauri v2 desktop client in `client/` (`Cargo.toml`, `tauri.conf.json`, `capabilities/default.json`, icons) reusing `../web/` directly.
+   - Built Rust backend collectors in `client/src-tauri/src/` (`schema.rs`, `collectors/hosts.rs`, `collectors/local_os.rs` for macOS/Windows/Linux, `collectors/mobile_usb.rs` for iOS Lightning/USB-C via `idevice_id`/`ideviceinfo` & Android USB-C via `adb`, `lib.rs` registering 4 IPC commands).
+   - Added zero-dependency `web/src/lib/desktopBridge.ts` and Desktop Native Scanner panel in `web/src/components/DeepImportPanel.tsx` (desktop-only, zero visual change on web).
+   - Added `.github/workflows/build-desktop.yml` for cross-platform builds and `client/tests/client-structure.test.mjs`.
+   - Verified locally on Ubuntu 26.04 with `rustc 1.100.1` + `webkit2gtk-4.1`: `cargo test` (`2/2` PASS), `client` tests (`3/3` PASS), `web` build & tests (`26/26` PASS), and `npm run dev` launched desktop window cleanly.
 
 ---
 
-## 2. Next Task Queued
+## 2. Next Task Ready to Execute
 
-> **Status:** All Phase 1 queued items (Requirements 1–7) are completed and verified. Ready for Phase 2.
+> **Status:** Saved to checkpoint (do not execute until next prompt).
+
+1. **Bug fix — Initial tab after selecting L1 / L2 device menu (`web/src/App.tsx`):**
+   - **Issue:** On first-time device selection (choosing Level 1 device category & Level 2 OS), `<main>` automatically lands on **Tab 02 (Checklist)** instead of **Tab 01 (Kiểm tra nhanh & Nạp kết quả)**.
+   - **Expected:** When the user selects a device for the first time (transitioning from `select-device-prompt` to showing `<main>`), default active tab must be **Tab 01** (`detect`).
+2. **4-language i18n (`vi`, `en`, `ja`, `ko`) for Desktop Native Scanner (`web/src/components/DeepImportPanel.tsx`):**
+   - Localize all strings in the Tauri v2 `desktop-native-scanner` panel (title, description, *Scan This Device*, *Detect USB (iOS / Android)*, *Scan USB*, *Scanning...*, and error/status labels) into `web/src/i18n/types.ts` and `locales/{vi,en,ja,ko}.ts`.
+3. **Desktop Release Packaging, `.zip` per OS & GitHub Releases (`client/` + `.github/workflows/build-desktop.yml`):**
+   - Test local release bundling (`cd client && npm run build` → `.deb`/`.AppImage`).
+   - Package each OS release artifact as a **`.zip` archive per OS** (macOS / Windows / Linux) to minimize antivirus/browser false positives.
+   - Publish release artifacts via **GitHub Releases** (automated in `.github/workflows/build-desktop.yml` on release tags).
+   - **Open-source transparency goal:** Keep scripts, collectors, and build pipeline clean and auditable so when the repository is open-sourced in the future, end users can inspect the code/scripts themselves and verify they are read-only and safe for their devices.
 
 ---
 

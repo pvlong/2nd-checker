@@ -1123,7 +1123,7 @@ describe('Interactive App controls: branding, language dropdown, desktop optiona
       assert.equal(container.querySelector('main'), null, 'main must be hidden before device selection');
       assert.equal(env.document.getByTestId('l2-mac').disabled, true, 'Level 2 must be disabled before Level 1 selection');
 
-      // Select Laptop to reveal main
+      // Select Laptop to reveal main (lands on Tab 01: detect)
       await React.act(async () => {
         env.click(env.document.getByTestId('l1-laptop'));
       });
@@ -1132,6 +1132,25 @@ describe('Interactive App controls: branding, language dropdown, desktop optiona
       assert.equal(container.querySelector('header').querySelector('nav'), null, 'nav must not be inside header');
       const mainNav = container.querySelector('main').querySelector('nav');
       assert.ok(mainNav, 'nav must be inside main');
+
+      // Initial device selection must activate Tab 01 (detect) and mount DeepImportPanel
+      const tabDetect = env.document.getByTestId('tab-detect');
+      const tabChecklist = env.document.getByTestId('tab-checklist');
+      assert.ok(
+        tabDetect.getAttribute('aria-selected') === 'true' || tabDetect.className.includes('bg-sky-600'),
+        'tab-detect must be active immediately after initial L1 device selection'
+      );
+      assert.equal(
+        tabChecklist.getAttribute('aria-selected') === 'true' || tabChecklist.className.includes('bg-sky-600'),
+        false,
+        'tab-checklist must NOT be active immediately after initial L1 device selection'
+      );
+      assert.ok(
+        env.document.getByTestId('load-demo-btn'),
+        'DeepImportPanel must be mounted on Tab 01 immediately after L1 selection'
+      );
+      assert.equal(env.document.getByTestId('step-card-camera'), null);
+      assert.equal(env.document.getByTestId('step-verdict-screen'), null);
 
       // Tab 3 starts disabled; compile-report-btn sits between tab-checklist and tab-report
       const navButtons = mainNav.querySelectorAll('button');
@@ -1209,7 +1228,17 @@ describe('Interactive App controls: branding, language dropdown, desktop optiona
         assert.equal(resetBtn().textContent.trim(), EXPECTED_RESET_LABELS[code]);
       }
 
-      // 3. Device-category camera & trackpad visibility + desktop opt-in checkboxes
+      // 3. Navigate to Tab 02 (Checklist) before exercising checklist controls
+      await React.act(async () => {
+        env.click(env.document.getByTestId('tab-checklist'));
+      });
+      assert.ok(
+        env.document.getByTestId('tab-checklist').getAttribute('aria-selected') === 'true' ||
+          env.document.getByTestId('tab-checklist').className.includes('bg-sky-600'),
+        'tab-checklist must become active after clicking it'
+      );
+
+      // Device-category camera & trackpad visibility + desktop opt-in checkboxes
       // Laptop (default): both camera and trackpad enabled without optional checkbox
       assert.ok(env.document.getByTestId('step-card-camera'));
       assert.ok(env.document.getByTestId('step-card-trackpad'));
@@ -1374,6 +1403,26 @@ describe('Interactive App controls: branding, language dropdown, desktop optiona
       await React.act(async () => {
         env.click(env.document.getByTestId('l1-laptop'));
       });
+      assert.ok(
+        env.document.getByTestId('tab-detect').getAttribute('aria-selected') === 'true' ||
+          env.document.getByTestId('tab-detect').className.includes('bg-sky-600'),
+        'Re-selecting a device after New Data reset must open Tab 01 (detect) by default'
+      );
+      assert.equal(
+        env.document.getByTestId('tab-checklist').getAttribute('aria-selected') === 'true' ||
+          env.document.getByTestId('tab-checklist').className.includes('bg-sky-600'),
+        false,
+        'tab-checklist must NOT be active after New Data reset + re-selection'
+      );
+      assert.ok(
+        env.document.getByTestId('load-demo-btn'),
+        'DeepImportPanel must be mounted after New Data reset + re-selection'
+      );
+      assert.equal(env.document.getByTestId('step-verdict-screen'), null);
+
+      await React.act(async () => {
+        env.click(env.document.getByTestId('tab-checklist'));
+      });
       assert.match(
         env.document.getByTestId('step-verdict-screen').textContent,
         /^Insufficient information to verify:/
@@ -1384,6 +1433,305 @@ describe('Interactive App controls: branding, language dropdown, desktop optiona
         root.unmount();
       });
       env.restore();
+    }
+  });
+});
+
+describe('Desktop Native Scanner i18n (vi/en/ja/ko) & Tauri bridge states', () => {
+  const REQUIRED_SCANNER_KEYS = [
+    'title',
+    'description',
+    'scanDeviceBtn',
+    'scanningBtn',
+    'detectUsbBtn',
+    'scanUsbBtn',
+    'usbStateUnauthorized',
+    'usbStateLocked',
+    'noUsbDetected',
+    'errorPrefix',
+    'unknownError',
+  ];
+
+  const FORBIDDEN_EN_LITERALS_IN_NON_EN = [
+    'Desktop Native Scanner',
+    'Scan This Device',
+    'Detect USB',
+    'Scanning...',
+    'Scan USB',
+  ];
+
+  test('All 4 locales define non-empty, objective detect.desktopScanner translations', () => {
+    const { TRANSLATIONS } = sharedBundle.mod;
+
+    for (const lang of ['vi', 'en', 'ja', 'ko']) {
+      const ds = TRANSLATIONS[lang]?.detect?.desktopScanner;
+      assert.ok(ds && typeof ds === 'object', `${lang}.detect.desktopScanner must exist`);
+      for (const key of REQUIRED_SCANNER_KEYS) {
+        assert.equal(typeof ds[key], 'string', `${lang}.detect.desktopScanner.${key} must be a string`);
+        assert.ok(ds[key].trim().length > 0, `${lang}.detect.desktopScanner.${key} must be non-empty`);
+        for (const pattern of FORBIDDEN_NEGOTIATION_PATTERNS) {
+          assert.doesNotMatch(
+            ds[key],
+            pattern,
+            `${lang}.detect.desktopScanner.${key} matched forbidden pattern ${pattern}`
+          );
+        }
+      }
+    }
+  });
+
+  test('Web mode without __TAURI_INTERNALS__ never renders desktop-native-scanner', async () => {
+    const env = createTestEnvironment();
+    const container = env.document.createElement('div');
+    env.document.body.appendChild(container);
+    const root = ReactDOMClient.createRoot(container);
+    const { DeepImportPanel, I18nContext, getTranslations } = sharedBundle.mod;
+    const t = getTranslations('en');
+
+    try {
+      delete env.window.__TAURI_INTERNALS__;
+      await React.act(async () => {
+        root.render(
+          React.createElement(
+            I18nContext.Provider,
+            { value: { lang: 'en', t, setLang: () => {} } },
+            React.createElement(DeepImportPanel, {
+              deviceCategory: 'laptop',
+              osPlatform: 'mac',
+              passive: {
+                isMac: true,
+                isSafari: false,
+                platform: 'macos',
+                gpuRenderer: 'Apple GPU',
+                gpuMasked: false,
+                screenPhysical: '2560×1600 @2x',
+                dpr: 2,
+                cores: 8,
+                coresCapped: false,
+                userAgent: 'TestAgent',
+              },
+              payload: null,
+              findings: [],
+              onImport: () => {},
+              onClearPayload: () => {},
+            })
+          )
+        );
+      });
+
+      assert.equal(
+        env.document.getByTestId('desktop-native-scanner'),
+        null,
+        'desktop-native-scanner must NOT render in web mode'
+      );
+    } finally {
+      delete env.window.__TAURI_INTERNALS__;
+      await React.act(async () => {
+        root.unmount();
+      });
+      env.restore();
+    }
+  });
+
+  test('Desktop mode with mocked __TAURI_INTERNALS__ localizes all 4 languages, USB states, empty USB, and errors', async () => {
+    const { DeepImportPanel, I18nContext, getTranslations, DEMO_MACOS_PAYLOAD } = sharedBundle.mod;
+    const passive = {
+      isMac: true,
+      isSafari: false,
+      platform: 'macos',
+      gpuRenderer: 'Apple GPU',
+      gpuMasked: false,
+      screenPhysical: '2560×1600 @2x',
+      dpr: 2,
+      cores: 8,
+      coresCapped: false,
+      userAgent: 'TestAgent',
+    };
+
+    for (const lang of ['vi', 'en', 'ja', 'ko']) {
+      const env = createTestEnvironment();
+      const container = env.document.createElement('div');
+      env.document.body.appendChild(container);
+      const root = ReactDOMClient.createRoot(container);
+      const t = getTranslations(lang);
+      const ds = t.detect.desktopScanner;
+
+      let usbListMode = 'empty';
+      let resolveLocalScan = null;
+      let shouldThrowLocal = false;
+      let localThrowValue = null;
+      const importedPayloads = [];
+      const scannedUsbCalls = [];
+
+      env.window.__TAURI_INTERNALS__ = {
+        invoke: async (cmd, args) => {
+          if (cmd === 'scan_local_machine') {
+            if (shouldThrowLocal) {
+              throw localThrowValue;
+            }
+            return new Promise((resolve) => {
+              resolveLocalScan = resolve;
+            });
+          }
+          if (cmd === 'list_usb_devices') {
+            if (usbListMode === 'empty') return [];
+            return [
+              {
+                id: 'ios-udid-1',
+                platform: 'ios',
+                transport: 'USB-C / Lightning',
+                name: 'iPhone 15 Pro',
+                state: 'ready',
+                detail: 'iOS 18.1',
+              },
+              {
+                id: 'android-ser-2',
+                platform: 'android',
+                transport: 'USB-C (ADB)',
+                name: 'Pixel 8',
+                state: 'unauthorized',
+                detail: 'ADB: unauthorized',
+              },
+              {
+                id: 'ios-udid-3',
+                platform: 'ios',
+                transport: 'USB-C / Lightning',
+                name: 'iPad Air',
+                state: 'locked',
+                detail: 'Trust prompt required',
+              },
+            ];
+          }
+          if (cmd === 'scan_usb_device') {
+            scannedUsbCalls.push(args);
+            return DEMO_MACOS_PAYLOAD;
+          }
+          throw new Error(`Unexpected Tauri command: ${cmd}`);
+        },
+      };
+
+      try {
+        await React.act(async () => {
+          root.render(
+            React.createElement(
+              I18nContext.Provider,
+              { value: { lang, t, setLang: () => {} } },
+              React.createElement(DeepImportPanel, {
+                deviceCategory: 'laptop',
+                osPlatform: 'mac',
+                passive,
+                payload: null,
+                findings: [],
+                onImport: (p) => importedPayloads.push(p),
+                onClearPayload: () => {},
+              })
+            )
+          );
+        });
+
+        const scanner = env.document.getByTestId('desktop-native-scanner');
+        assert.ok(scanner, `desktop-native-scanner must render when __TAURI_INTERNALS__ exists (${lang})`);
+        assert.ok(scanner.textContent.includes(ds.title), `${lang} missing scanner title`);
+        assert.ok(scanner.textContent.includes(ds.description), `${lang} missing scanner description`);
+        assert.equal(env.document.getByTestId('desktop-scan-local-btn').textContent.trim(), ds.scanDeviceBtn);
+        assert.equal(env.document.getByTestId('desktop-list-usb-btn').textContent.trim(), ds.detectUsbBtn);
+
+        if (lang !== 'en') {
+          for (const literal of FORBIDDEN_EN_LITERALS_IN_NON_EN) {
+            assert.equal(
+              scanner.textContent.includes(literal),
+              false,
+              `Leftover English literal "${literal}" found in ${lang} desktop-native-scanner`
+            );
+          }
+        }
+
+        // 1. Busy state during scan_local_machine
+        await React.act(async () => {
+          env.click(env.document.getByTestId('desktop-scan-local-btn'));
+        });
+        assert.equal(env.document.getByTestId('desktop-scan-local-btn').textContent.trim(), ds.scanningBtn);
+        if (lang !== 'en') {
+          assert.equal(scanner.textContent.includes('Scanning...'), false);
+        }
+        await React.act(async () => {
+          resolveLocalScan(DEMO_MACOS_PAYLOAD);
+        });
+        assert.equal(importedPayloads.length, 1);
+        assert.equal(env.document.getByTestId('desktop-scan-local-btn').textContent.trim(), ds.scanDeviceBtn);
+
+        // 2. Empty USB list -> desktop-usb-empty
+        usbListMode = 'empty';
+        await React.act(async () => {
+          env.click(env.document.getByTestId('desktop-list-usb-btn'));
+        });
+        const emptyEl = env.document.getByTestId('desktop-usb-empty');
+        assert.ok(emptyEl, `${lang} must render desktop-usb-empty when 0 USB devices detected`);
+        assert.equal(emptyEl.textContent.trim(), ds.noUsbDetected);
+
+        // 3. USB devices with ready, unauthorized, locked states
+        usbListMode = 'populated';
+        await React.act(async () => {
+          env.click(env.document.getByTestId('desktop-list-usb-btn'));
+        });
+        assert.equal(env.document.getByTestId('desktop-usb-empty'), null);
+        const allButtons = scanner.querySelectorAll('button');
+        const usbReadyBtn = allButtons.find((b) => b.textContent.trim() === ds.scanUsbBtn);
+        const usbUnauthBtn = allButtons.find((b) => b.textContent.trim() === ds.usbStateUnauthorized);
+        const usbLockedBtn = allButtons.find((b) => b.textContent.trim() === ds.usbStateLocked);
+        assert.ok(usbReadyBtn, `${lang} missing ready USB button (${ds.scanUsbBtn})`);
+        assert.ok(usbUnauthBtn, `${lang} missing unauthorized USB button (${ds.usbStateUnauthorized})`);
+        assert.ok(usbLockedBtn, `${lang} missing locked USB button (${ds.usbStateLocked})`);
+        assert.equal(usbReadyBtn.disabled, false);
+        assert.equal(usbUnauthBtn.disabled, true);
+        assert.equal(usbLockedBtn.disabled, true);
+
+        if (lang !== 'en') {
+          for (const literal of FORBIDDEN_EN_LITERALS_IN_NON_EN) {
+            assert.equal(
+              scanner.textContent.includes(literal),
+              false,
+              `Leftover English literal "${literal}" found in ${lang} populated USB list`
+            );
+          }
+        }
+
+        // Click ready USB button invokes scan_usb_device
+        await React.act(async () => {
+          env.click(usbReadyBtn);
+        });
+        assert.deepEqual(scannedUsbCalls, [{ platform: 'ios', deviceId: 'ios-udid-1' }]);
+
+        // 4. Error rendering with localized prefix + unknownError fallback
+        shouldThrowLocal = true;
+        localThrowValue = new Error('USB transport timeout');
+        await React.act(async () => {
+          env.click(env.document.getByTestId('desktop-scan-local-btn'));
+        });
+        const errEl = env.document.getByTestId('desktop-scanner-error');
+        assert.ok(errEl, `${lang} must render desktop-scanner-error on failure`);
+        assert.ok(
+          errEl.textContent.includes(`${ds.errorPrefix}: USB transport timeout`),
+          `${lang} desktop-scanner-error must include localized prefix: ${errEl.textContent}`
+        );
+
+        localThrowValue = '';
+        await React.act(async () => {
+          env.click(env.document.getByTestId('desktop-scan-local-btn'));
+        });
+        const fallbackErrEl = env.document.getByTestId('desktop-scanner-error');
+        assert.ok(fallbackErrEl);
+        assert.ok(
+          fallbackErrEl.textContent.includes(`${ds.errorPrefix}: ${ds.unknownError}`),
+          `${lang} desktop-scanner-error must fall back to unknownError: ${fallbackErrEl.textContent}`
+        );
+      } finally {
+        delete env.window.__TAURI_INTERNALS__;
+        await React.act(async () => {
+          root.unmount();
+        });
+        env.restore();
+      }
     }
   });
 });

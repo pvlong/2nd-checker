@@ -1,0 +1,31 @@
+{
+  "name": "2ndcheck-desktop-client",
+  "appDomain": "2ndcheck.app",
+  "status": "tauri-v2",
+  "framework": "tauri-v2",
+  "schemaVersion": "1.0",
+  "payloadSource": "local-agent",
+  "targets": [
+    "macos",
+    "windows",
+    "linux"
+  ],
+  "mobileUsbProtocols": [
+    "ios-usbmuxd-lockdownd (Lightning / USB-C)",
+    "android-adb (USB-C)"
+  ],
+  "continuity": {
+    "web": "../web/",
+    "inspectionContract": "../web/src/types/inspection.ts",
+    "scripts": "../scripts/",
+    "downloads": "../web/public/downloads/"
+  },
+  "directories": {
+    "src-tauri": "Tauri v2 Rust backend, native OS collectors, and USB mobile inspectors",
+    "src": "Desktop application bridge notes and shared integration docs",
+    "collectors": "Collector architecture documentation and schema mappings",
+    "assets": "Application icons and packaging assets",
+    "packaging": "Cross-platform installer and distribution configs",
+    "tests": "Desktop client automated tests"
+  }
+}

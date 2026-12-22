@@ -99,6 +99,20 @@ export const en: TranslationSchema = {
     defaultDeviceName: 'Your Device',
     downloadHelperNotice:
       'Not comfortable with commands? Download the ready-made helper tool below and follow the 3 simple steps.',
+    desktopScanner: {
+      title: 'Desktop Native Scanner (Tauri v2 · Local & USB-C / Lightning)',
+      description:
+        'Direct hardware inspection without downloading shell scripts. Supports local PC/Laptop and connected iOS/Android devices via USB.',
+      scanDeviceBtn: 'Scan This Device',
+      scanningBtn: 'Scanning...',
+      detectUsbBtn: 'Detect USB (iOS / Android)',
+      scanUsbBtn: 'Scan USB',
+      usbStateUnauthorized: 'Unauthorized',
+      usbStateLocked: 'Locked',
+      noUsbDetected: 'No iOS or Android USB devices detected.',
+      errorPrefix: 'Scan error',
+      unknownError: 'Desktop hardware scan failed.',
+    },
   },
 
   checklist: {

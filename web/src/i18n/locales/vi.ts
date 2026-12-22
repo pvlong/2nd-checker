@@ -99,6 +99,20 @@ export const vi: TranslationSchema = {
     defaultDeviceName: 'Thiết bị của bạn',
     downloadHelperNotice:
       'Nếu bạn không quen dùng dòng lệnh, hãy tải sẵn công cụ hỗ trợ bên dưới và làm theo 3 bước đơn giản.',
+    desktopScanner: {
+      title: 'Trình quét phần cứng Desktop (Tauri v2 · Máy hiện tại & USB-C / Lightning)',
+      description:
+        'Quét phần cứng trực tiếp không cần tải script dòng lệnh. Hỗ trợ kiểm tra máy tính hiện tại và thiết bị iOS/Android kết nối qua USB.',
+      scanDeviceBtn: 'Quét máy này',
+      scanningBtn: 'Đang quét...',
+      detectUsbBtn: 'Tìm thiết bị USB (iOS / Android)',
+      scanUsbBtn: 'Quét USB',
+      usbStateUnauthorized: 'Chưa cấp quyền',
+      usbStateLocked: 'Đang khóa',
+      noUsbDetected: 'Không phát hiện thiết bị iOS hoặc Android nào qua USB.',
+      errorPrefix: 'Lỗi quét thiết bị',
+      unknownError: 'Không thể thực hiện quét phần cứng trên ứng dụng Desktop.',
+    },
   },
 
   checklist: {

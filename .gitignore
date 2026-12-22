@@ -3,6 +3,8 @@ node_modules/
 
 # Build & TypeScript cache
 web/dist/
+client/src-tauri/target/
+client/dist/
 *.tsbuildinfo
 
 # Environment & local secrets

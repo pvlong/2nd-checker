@@ -1,0 +1,19 @@
+{
+  "name": "2ndcheck-desktop-client",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "2ndcheck.app Tauri v2 cross-platform desktop hardware & USB mobile inspector",
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "node scripts/build-release.mjs",
+    "package:zip": "node scripts/build-release.mjs --package-only",
+    "check:rust": "cargo check --manifest-path src-tauri/Cargo.toml",
+    "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml",
+    "test": "node --test tests/client-structure.test.mjs"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.2.0"
+  }
+}

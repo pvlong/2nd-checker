@@ -99,6 +99,20 @@ export const ja: TranslationSchema = {
     defaultDeviceName: '対象デバイス',
     downloadHelperNotice:
       'コマンド操作に慣れていない場合は、下の補助ツールをダウンロードして3ステップで簡単に確認できます。',
+    desktopScanner: {
+      title: 'デスクトップネイティブスキャナー（Tauri v2・ローカル＆USB-C / Lightning）',
+      description:
+        'シェルスクリプトをダウンロードせずにハードウェアを直接スキャンします。本端末およびUSB接続されたiOS/Android機器に対応しています。',
+      scanDeviceBtn: 'この端末をスキャン',
+      scanningBtn: 'スキャン中...',
+      detectUsbBtn: 'USB機器を検出（iOS / Android）',
+      scanUsbBtn: 'USBをスキャン',
+      usbStateUnauthorized: '未承認',
+      usbStateLocked: 'ロック中',
+      noUsbDetected: 'USB接続されたiOSまたはAndroid機器が見つかりませんでした。',
+      errorPrefix: 'スキャンエラー',
+      unknownError: 'デスクトップアプリでのハードウェアスキャンに失敗しました。',
+    },
   },
 
   checklist: {

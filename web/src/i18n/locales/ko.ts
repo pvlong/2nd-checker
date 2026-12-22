@@ -99,6 +99,20 @@ export const ko: TranslationSchema = {
     defaultDeviceName: '내 기기',
     downloadHelperNotice:
       '명령어가 익숙하지 않다면 아래 도우미 파일을 다운로드해 간단한 3단계로 확인하세요.',
+    desktopScanner: {
+      title: '데스크톱 네이티브 스캐너 (Tauri v2 · 로컬 및 USB-C / Lightning)',
+      description:
+        '셸 스크립트를 다운로드하지 않고 하드웨어를 직접 점검합니다. 현재 PC/노트북 및 USB로 연결된 iOS/Android 기기를 지원합니다.',
+      scanDeviceBtn: '이 기기 스캔',
+      scanningBtn: '스캔 중...',
+      detectUsbBtn: 'USB 기기 감지 (iOS / Android)',
+      scanUsbBtn: 'USB 스캔',
+      usbStateUnauthorized: '승인 안 됨',
+      usbStateLocked: '잠김',
+      noUsbDetected: 'USB로 연결된 iOS 또는 Android 기기를 찾지 못했습니다.',
+      errorPrefix: '스캔 오류',
+      unknownError: '데스크톱 앱에서 하드웨어 스캔을 실행할 수 없습니다.',
+    },
   },
 
   checklist: {

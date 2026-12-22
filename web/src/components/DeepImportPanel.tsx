@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Copy, Cpu, ShieldAlert, Terminal, Sparkles } from 'lucide-react';
+import { Check, Copy, Cpu, ShieldAlert, Terminal, Sparkles, Usb, RefreshCw } from 'lucide-react';
 import { formatText, useI18n } from '../i18n';
 import type {
   AutoFinding,
@@ -10,6 +10,13 @@ import type {
 import type { PassiveSignals } from '../lib/passiveDetect';
 import { getLevel2, getQuickCommand } from '../data/deviceCatalog';
 import { DEMO_MACOS_PAYLOAD, parseInspectionJson } from '../lib/payloadAnalyzer';
+import {
+  isDesktopTauri,
+  listUsbDevicesNative,
+  scanLocalMachineNative,
+  scanUsbDeviceNative,
+  type UsbDeviceSummary,
+} from '../lib/desktopBridge';
 import { HelperDownloadCard } from './HelperDownloadCard';
 
 interface DeepImportPanelProps {
@@ -42,6 +49,66 @@ export function DeepImportPanel({
   const [rawJson, setRawJson] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const desktopMode = isDesktopTauri();
+  const [desktopBusy, setDesktopBusy] = useState(false);
+  const [desktopError, setDesktopError] = useState<string | null>(null);
+  const [usbDevices, setUsbDevices] = useState<UsbDeviceSummary[]>([]);
+  const [usbChecked, setUsbChecked] = useState(false);
+
+  const extractDesktopError = (err: unknown): string => {
+    if (err instanceof Error) {
+      return err.message.trim();
+    }
+    if (typeof err === 'string') {
+      return err.trim();
+    }
+    return '';
+  };
+
+  const handleDesktopLocalScan = async () => {
+    if (locked || desktopBusy) return;
+    setDesktopBusy(true);
+    setDesktopError(null);
+    try {
+      const nativePayload = await scanLocalMachineNative();
+      setRawJson(JSON.stringify(nativePayload, null, 2));
+      onImport(nativePayload);
+    } catch (err) {
+      setDesktopError(extractDesktopError(err));
+    } finally {
+      setDesktopBusy(false);
+    }
+  };
+
+  const handleRefreshUsb = async () => {
+    if (locked || desktopBusy) return;
+    setDesktopBusy(true);
+    setDesktopError(null);
+    try {
+      const list = await listUsbDevicesNative();
+      setUsbDevices(list);
+      setUsbChecked(true);
+    } catch (err) {
+      setDesktopError(extractDesktopError(err));
+    } finally {
+      setDesktopBusy(false);
+    }
+  };
+
+  const handleScanUsbDevice = async (dev: UsbDeviceSummary) => {
+    if (locked || desktopBusy) return;
+    setDesktopBusy(true);
+    setDesktopError(null);
+    try {
+      const nativePayload = await scanUsbDeviceNative(dev.platform, dev.id);
+      setRawJson(JSON.stringify(nativePayload, null, 2));
+      onImport(nativePayload);
+    } catch (err) {
+      setDesktopError(extractDesktopError(err));
+    } finally {
+      setDesktopBusy(false);
+    }
+  };
 
   const handleCopy = async () => {
     try {
@@ -117,6 +184,92 @@ export function DeepImportPanel({
           </div>
         </div>
       </section>
+
+      {/* Native Tauri v2 Desktop & USB-C / Lightning Scanner (Desktop App Only) */}
+      {desktopMode && (
+        <section
+          data-testid="desktop-native-scanner"
+          className="space-y-3 rounded-2xl border border-emerald-500/35 bg-emerald-500/5 p-5"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="flex items-center gap-2 text-base font-semibold text-emerald-200">
+                <Usb className="h-4 w-4 text-emerald-400" />
+                {t.detect.desktopScanner.title}
+              </h2>
+              <p className="mt-1 text-xs text-slate-300">
+                {t.detect.desktopScanner.description}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                data-testid="desktop-scan-local-btn"
+                disabled={locked || desktopBusy}
+                onClick={() => void handleDesktopLocalScan()}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Cpu className="h-3.5 w-3.5" />
+                {desktopBusy ? t.detect.desktopScanner.scanningBtn : t.detect.desktopScanner.scanDeviceBtn}
+              </button>
+              <button
+                type="button"
+                data-testid="desktop-list-usb-btn"
+                disabled={locked || desktopBusy}
+                onClick={() => void handleRefreshUsb()}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-sky-500/40 bg-sky-500/10 px-3 py-1.5 text-xs font-medium text-sky-200 hover:bg-sky-500/20 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <RefreshCw className="h-3.5 w-3.5" />
+                {t.detect.desktopScanner.detectUsbBtn}
+              </button>
+            </div>
+          </div>
+
+          {desktopError !== null && (
+            <p data-testid="desktop-scanner-error" className="text-xs text-rose-400">
+              {t.detect.desktopScanner.errorPrefix}:{' '}
+              {desktopError || t.detect.desktopScanner.unknownError}
+            </p>
+          )}
+
+          {usbChecked && !desktopBusy && desktopError === null && usbDevices.length === 0 && (
+            <p data-testid="desktop-usb-empty" className="text-xs text-slate-400">
+              {t.detect.desktopScanner.noUsbDetected}
+            </p>
+          )}
+
+          {usbDevices.length > 0 && (
+            <div className="grid gap-2 sm:grid-cols-2">
+              {usbDevices.map((dev) => (
+                <div
+                  key={`${dev.platform}-${dev.id}`}
+                  className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/80 p-3 text-xs"
+                >
+                  <div className="min-w-0">
+                    <div className="truncate font-semibold text-white">{dev.name}</div>
+                    <div className="text-slate-400">
+                      {dev.platform.toUpperCase()} · {dev.transport}
+                      {dev.detail ? ` · ${dev.detail}` : ''}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={locked || desktopBusy || dev.state !== 'ready'}
+                    onClick={() => void handleScanUsbDevice(dev)}
+                    className="shrink-0 rounded-lg bg-sky-600 px-2.5 py-1.5 font-medium text-white hover:bg-sky-500 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {dev.state === 'ready'
+                      ? t.detect.desktopScanner.scanUsbBtn
+                      : dev.state === 'unauthorized'
+                        ? t.detect.desktopScanner.usbStateUnauthorized
+                        : t.detect.desktopScanner.usbStateLocked}
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
 
       {/* Helper Tool Download & Result Import */}
       <section className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900/60 p-5">

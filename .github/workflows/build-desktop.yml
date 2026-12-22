@@ -1,0 +1,97 @@
+name: Build Desktop Client (Tauri v2)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+    paths:
+      - 'client/**'
+      - 'web/src/components/DeepImportPanel.tsx'
+      - 'web/src/i18n/**'
+      - 'web/src/lib/desktopBridge.ts'
+      - '.github/workflows/build-desktop.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build-tauri:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: ubuntu-22.04
+            name: linux
+          - platform: macos-latest
+            name: macos
+          - platform: windows-latest
+            name: windows
+
+    runs-on: ${{ matrix.platform }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install Linux WebKitGTK and packaging dependencies
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf zip
+
+      - name: Install web dependencies and build frontend
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+
+      - name: Install client dependencies and run tests
+        working-directory: client
+        run: |
+          npm ci
+          npm test
+          npm run test:rust
+
+      - name: Build Tauri v2 desktop bundle and package per-OS zip
+        working-directory: client
+        run: |
+          npm run build
+
+      - name: Upload per-OS desktop release archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.name }}
+          path: client/dist/*
+          if-no-files-found: error
+
+  publish-release:
+    needs: build-tauri
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download all desktop release archives
+        uses: actions/download-artifact@v4
+        with:
+          pattern: desktop-*
+          merge-multiple: true
+          path: release-assets
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          files: release-assets/*
+          generate_release_notes: true

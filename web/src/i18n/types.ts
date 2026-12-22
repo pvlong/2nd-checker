@@ -82,6 +82,19 @@ export interface TranslationSchema {
     autoResultsTitle: string;
     defaultDeviceName: string;
     downloadHelperNotice: string;
+    desktopScanner: {
+      title: string;
+      description: string;
+      scanDeviceBtn: string;
+      scanningBtn: string;
+      detectUsbBtn: string;
+      scanUsbBtn: string;
+      usbStateUnauthorized: string;
+      usbStateLocked: string;
+      noUsbDetected: string;
+      errorPrefix: string;
+      unknownError: string;
+    };
   };
 
   checklist: {

@@ -227,7 +227,7 @@ export default function App() {
   const [session, dispatch] = useReducer(sessionReducer, undefined, loadSession);
   const isLocked = session.reportSnapshot !== null;
   const [activeTab, setActiveTab] = useState<TabId>(() =>
-    session.reportSnapshot !== null ? 'report' : 'checklist'
+    session.reportSnapshot !== null ? 'report' : 'detect'
   );
   const [langOpen, setLangOpen] = useState(false);
   const langMenuRef = useRef<HTMLDivElement>(null);
@@ -325,10 +325,16 @@ export default function App() {
   };
 
   const handleSelectCategory = (category: DeviceCategory) => {
+    if (!session.deviceSelected) {
+      setActiveTab('detect');
+    }
     dispatch({ type: 'SELECT_CATEGORY', category });
   };
 
   const handleSelectPlatform = (platform: OsPlatform) => {
+    if (!session.deviceSelected) {
+      setActiveTab('detect');
+    }
     dispatch({ type: 'SELECT_PLATFORM', platform });
   };
 
@@ -369,9 +375,7 @@ export default function App() {
 
   const handleResetAll = () => {
     dispatch({ type: 'RESET_ALL' });
-    if (activeTab === 'report') {
-      setActiveTab('checklist');
-    }
+    setActiveTab('detect');
   };
 
   return (
