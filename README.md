@@ -2,7 +2,7 @@
 
 > **Open-source, local-first secondhand device inspection toolkit** for **macOS, Windows, Linux, iOS, and Android**.
 >
-> Live site: **[https://2ndcheck.app](https://2ndcheck.app)** · Languages: `Tiếng Việt` · `English` · `日本語` · `한국어`
+> Live site: **[https://2ndcheck.app](https://2ndcheck.app)**
 
 ---
 
@@ -81,19 +81,14 @@ See [client/README.md](client/README.md) for OS build prerequisites and mobile U
 2nd-checker/
 ├── web/        # React + Vite + TypeScript + Tailwind CSS frontend (4-language i18n)
 ├── client/     # Tauri v2 (Rust) cross-platform desktop app & USB mobile inspector
-├── scripts/    # Read-only OS & mobile helper scripts (macOS, Windows, Linux, iOS, Android)
-└── refs/       # Project architecture notes & checkpoints
+└── scripts/    # Read-only OS & mobile helper scripts (macOS, Windows, Linux, iOS, Android)
 ```
 
 ---
 
-## Disclaimer / Miễn trừ trách nhiệm
+## Disclaimer
 
-**English:**
 All diagnostic outputs, checklists, and summary reports provided by **`2ndcheck.app` (`2nd-checker`)** are **for reference purposes only**. Automated checks and browser/OS APIs cannot guarantee the detection of all hardware defects, prior repairs, replaced components, hidden software locks, or future failures. This software is provided **"as is"**, without warranty of any kind, express or implied. Users are solely responsible for verifying the physical and legal condition of any device before making a purchase or sale decision.
-
-**Tiếng Việt:**
-Mọi thông tin kiểm tra, danh sách đối chiếu và báo cáo tổng hợp do **`2ndcheck.app` (`2nd-checker`)** cung cấp **chỉ mang tính chất tham khảo**. Các công cụ kiểm tra tự động không thể đảm bảo phát hiện toàn bộ lỗi phần cứng, lịch sử sửa chữa/thay thế linh kiện, khóa phần mềm ẩn hoặc rủi ro hư hỏng phát sinh sau này. Phần mềm được cung cấp theo nguyên trạng (**"as is"**) và không đi kèm bất kỳ cam kết bảo hành nào. Người dùng tự chịu trách nhiệm xác minh thực tế trước khi đưa ra quyết định mua bán thiết bị.
 
 ---
 
